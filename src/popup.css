@@ -171,6 +171,8 @@ footer {
   padding: 0 4px;
   color: var(--muted);
   font-size: 12px;
+  /* Long "last sent" text must not widen the popup; it truncates instead. */
+  contain: inline-size;
 }
 footer span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }

@@ -83,14 +83,15 @@
   // fetch()
   const nativeFetch = window.fetch
   window.fetch = function (input, init) {
+    // Read the URL without constructing a Request: that would consume the body of a Request input.
+    const path = cnlPath(input instanceof Request ? input.url : input)
+    if (path == null) return nativeFetch.apply(this, arguments)
     let req
     try {
       req = new Request(input, init)
     } catch {
       return nativeFetch.apply(this, arguments)
     }
-    const path = cnlPath(req.url)
-    if (path == null) return nativeFetch.apply(this, arguments)
     return req
       .text()
       .then((body) => relay(req.method, path, body))

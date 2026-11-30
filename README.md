@@ -42,19 +42,21 @@ does), and don't expose port 9666 to the internet.
 
 ## Development
 
+Everything runs in Docker (node plus Chromium); you only need `docker` and `make`.
+
 ```sh
-npm install
-npm run lint            # web-ext lint (Firefox's checks)
-npm test                # end-to-end test in Chrome against test/server.mjs
-npm run fixtures        # the test link site and a Click'n'Load server, for trying it by hand
-npm run start:firefox   # Firefox with the extension loaded
-npm run start:android   # Firefox on a USB-connected Android device (adb, USB debugging on)
-npm run build           # dist/click_n_load_anywhere-<version>.zip, for both stores
+make install   # npm ci in the container (make lint/test/build/dev do this too)
+make lint      # web-ext lint (Firefox's checks)
+make test      # end-to-end test in Chromium against test/server.mjs
+make dev       # the test link site and a Click'n'Load server, for trying it by hand
+make build     # dist/click_n_load_anywhere-<version>.zip, for both stores
+make shell     # a shell in the container
 ```
 
-For Chrome, load `src/` unpacked in `chrome://extensions` with developer mode on. `npm test`
-needs Chromium or Chrome for Testing (`CHROME=/path/to/binary`), since branded Chrome no longer
-allows `--load-extension`.
+`make dev` uses the host network, so open `https://localhost:8443/` in your own browser and
+enter `127.0.0.1:9777` in the popup. For Chrome, load `src/` unpacked in `chrome://extensions`
+with developer mode on. Running the extension in Firefox (`npx web-ext run --source-dir src`, or
+`--target firefox-android` with adb) needs a browser on the host, so it isn't in the Makefile.
 
 The extension has no build step: `src/` is the extension.
 
@@ -67,8 +69,7 @@ The extension has no build step: `src/` is the extension.
 
 ## Releasing
 
-Bump `version` in `src/manifest.json` (and `package.json`), then `npm run lint && npm test &&
-npm run build`, and upload the zip from `dist/` to both stores.
+Bump `version` in `src/manifest.json` (and `package.json`), then `make lint test build`, and upload the zip from `dist/` to both stores.
 
 ## License
 
