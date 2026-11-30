@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d6dfa"/>
+      <stop offset="1" stop-color="#9b4dea"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#g)"/>
+  <!-- orbit: "anywhere" -->
+  <path d="M30 46 A40 40 0 0 1 98 46" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="98" cy="46" r="7" fill="#fff"/>
+  <!-- download arrow into tray -->
+  <path d="M64 44 V82" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+  <path d="M48 68 L64 84 L80 68" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 84 V94 H92 V84" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
