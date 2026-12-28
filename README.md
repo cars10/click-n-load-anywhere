@@ -1,7 +1,8 @@
 # Click'n'Load Anywhere
 
 A browser extension for Chrome, Firefox and Firefox for Android that sends Click'n'Load links to
-a download manager on another machine, such as JDownloader or pyLoad on your NAS.
+a download manager on another machine, such as [holsdir](https://holsdir.dev)
+([GitHub](https://github.com/cars10/holsdir)), JDownloader or pyLoad on your NAS.
 
 ![Notice on a page after the links were sent](assets/store/1-notice.png)
 
