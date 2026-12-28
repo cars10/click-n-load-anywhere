@@ -161,19 +161,43 @@ input[type="url"][aria-invalid="true"] { border-color: var(--err); box-shadow: 0
   color: var(--text);
   font-size: 12.5px;
 }
-.callout[hidden], footer[hidden] { display: none; }
+.callout[hidden], .card[hidden] { display: none; }
 .callout p { margin: 0; flex: 1; }
 
-footer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 4px;
-  color: var(--muted);
-  font-size: 12px;
-  /* Long "last sent" text must not widen the popup; it truncates instead. */
+h2 { margin: 0; font-size: 12.5px; font-weight: 600; }
+
+#entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* Long names must not widen the popup; they truncate instead. */
   contain: inline-size;
 }
-footer span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
-.dot.err { background: var(--err); }
+#entries li { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+#entries li + li { border-top: 1px solid var(--line); }
+#entries li:last-child { padding-bottom: 0; }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.err .dot { background: var(--err); }
+.entry { flex: 1; min-width: 0; }
+.name, .details { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name { font-size: 13px; }
+.details { color: var(--muted); font-size: 12px; }
+/* The dot's meaning, for screen readers. */
+.status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.remove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: none;
+  cursor: pointer;
+}
+.remove:hover { color: var(--err); background: var(--err-soft); }
+.remove:focus-visible { outline: 2px solid var(--accent); }
+.remove svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }

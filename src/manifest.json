@@ -3,19 +3,25 @@
   "name": "Click'n'Load Anywhere",
   "short_name": "CnL Anywhere",
   "version": "1.0.0",
-  "description": "Sends Click'n'Load links to your download server on another machine (holsdir, pyLoad, JDownloader).",
+  "description": "Sends Click'n'Load links to your download manager on another machine, such as JDownloader or pyLoad.",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",
     "48": "icons/48.png",
     "128": "icons/128.png"
   },
-  "permissions": ["declarativeNetRequest", "scripting", "storage"],
+  "permissions": ["declarativeNetRequest", "webRequest", "scripting", "storage"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js",
     "scripts": ["background.js"]
   },
+  "web_accessible_resources": [
+    {
+      "resources": ["sent.html", "notice.css", "cnl/*"],
+      "matches": ["<all_urls>"]
+    }
+  ],
   "action": {
     "default_title": "Click'n'Load Anywhere",
     "default_popup": "popup.html",

@@ -1,35 +1,33 @@
+.PHONY: dev build test lint screenshots image
+
+# Everything runs in Docker as your uid/gid; the host only needs Docker and make.
 IMAGE := click-n-load-anywhere-dev
-RUN := docker run --rm $(shell [ -t 0 ] && echo -it) -u $(shell id -u):$(shell id -g) -v $(CURDIR):/app $(IMAGE)
+RUN = docker run --rm --init $(shell [ -t 0 ] && echo -it) -u $(shell id -u):$(shell id -g) -v $(CURDIR):/app $(ARGS) $(IMAGE)
 
-.PHONY: help image install dev lint test build shell clean
+# A test link site and a Click'n'Load server to try the extension against. Load src/ in your
+# browser; after a change, reload it there. Host network: the browser has to reach both.
+dev: ARGS := --network host
+dev: node_modules
+	$(RUN) npm run fixtures
 
-help:
-	@grep -E '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
-
-image: ## build the dev image
-	docker build -t $(IMAGE) .
-
-node_modules: package.json package-lock.json | image
-	$(RUN) npm ci
-	@touch node_modules
-
-install: node_modules ## install dependencies
-
-dev: node_modules ## run the test link site and Click'n'Load server
-	@# Host network: the fixtures listen on 127.0.0.1, for the host browser. Not for test: it expects nothing on 9666.
-	$(subst docker run,docker run --network host,$(RUN)) npm run fixtures
-
-lint: node_modules ## web-ext lint
-	$(RUN) npm run lint
-
-test: node_modules ## end-to-end test in Chromium
-	$(RUN) npm test
-
-build: node_modules ## dist/*.zip for both stores
+# dist/click-n-load-anywhere-{chrome,firefox}-<version>.zip
+build: node_modules
 	$(RUN) npm run build
 
-shell: image ## shell in the dev container
-	$(RUN) bash
+# End-to-end test in Chromium.
+test: node_modules
+	$(RUN) npm test
 
-clean: ## remove node_modules and dist
-	rm -rf node_modules dist
+lint: node_modules
+	$(RUN) npm run lint
+
+# Retakes assets/store/*.png.
+screenshots: node_modules
+	$(RUN) npm run screenshots
+
+image:
+	@docker build -q -t $(IMAGE) . > /dev/null
+
+node_modules: package.json package-lock.json | image
+	$(RUN) npm ci --no-audit --no-fund
+	@touch node_modules

@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make lint
+      - run: make test
+      # Each download is a zip holding the store's zip, so unpack it once before uploading.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: chrome
+          path: dist/*-chrome-*.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firefox
+          path: dist/*-firefox-*.zip
+          if-no-files-found: error

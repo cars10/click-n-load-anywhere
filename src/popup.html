@@ -28,7 +28,7 @@
         <input id="server" type="url" inputmode="url" autocomplete="off" spellcheck="false"
                placeholder="http://192.168.1.10:9666" />
       </div>
-      <p class="hint">The address your holsdir, pyLoad or JDownloader listens on for Click'n'Load, usually port 9666.</p>
+      <p class="hint">Where JDownloader, pyLoad or similar listens for Click'n'Load, usually port 9666.</p>
 
       <div class="row">
         <label class="switch">
@@ -45,10 +45,23 @@
       <p id="message" class="message" role="status"></p>
     </form>
 
-    <footer id="last" hidden>
-      <span id="last-dot" class="dot"></span>
-      <span id="last-text"></span>
-    </footer>
+    <section id="history" class="card" aria-labelledby="history-title" hidden>
+      <h2 id="history-title">Recently sent</h2>
+      <ul id="entries"></ul>
+    </section>
+    <template id="entry">
+      <li>
+        <span class="dot"></span>
+        <div class="entry">
+          <span class="status"></span>
+          <div class="name"></div>
+          <div class="details"></div>
+        </div>
+        <button type="button" class="remove" title="Remove from history">
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 2 8 8M10 2l-8 8" /></svg>
+        </button>
+      </li>
+    </template>
   </main>
   <script src="popup.js"></script>
 </body>

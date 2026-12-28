@@ -63,8 +63,7 @@ async function save() {
   const granted = server && enabled.checked ? await chrome.permissions.request(ACCESS) : true
   input.value = server
   await chrome.storage.local.set({ server, enabled: enabled.checked })
-  const state = await chrome.runtime.sendMessage({ type: 'apply' })
-  render(state)
+  await refresh()
   if (!server) return say('No server set, forwarding is off.')
   if (!granted) return say("Without site access, Click'n'Load can't be caught.", 'err')
   if (!enabled.checked) return say('Saved. Forwarding is paused.')
@@ -79,16 +78,38 @@ function ago(ms) {
   return new Date(ms).toLocaleDateString()
 }
 
-function renderLast(last) {
-  if (!last) return
-  $('last').hidden = false
-  $('last-dot').className = `dot${last.ok ? '' : ' err'}`
-  const what = last.package ? `“${last.package}”` : 'Links'
-  const from = last.site ? ` from ${last.site}` : ''
-  $('last-text').textContent = last.ok
-    ? `${what}${from} sent ${ago(last.at)}`
-    : `Failed ${ago(last.at)}${from}: ${last.error || 'unknown error'}`
+function renderHistory(history = []) {
+  $('history').hidden = !history.length
+  $('entries').replaceChildren(
+    ...history.map((entry) => {
+      const row = $('entry').content.cloneNode(true)
+      const name = entry.package || 'Links'
+      const find = (selector) => row.querySelector(selector)
+      find('li').classList.toggle('err', !entry.ok)
+      find('.status').textContent = entry.ok ? 'Sent' : 'Failed'
+      find('.name').textContent = find('.name').title = name
+      const details = [entry.ok ? '' : entry.error || 'Unknown error', entry.site, ago(entry.at)]
+      find('.details').textContent = find('.details').title = details.filter(Boolean).join(' · ')
+      find('button').setAttribute('aria-label', `Remove ${name} from history`)
+      find('button').addEventListener('click', () => forget(entry.id))
+      return row
+    }),
+  )
 }
+
+/** The background removes it, since it may be adding an entry right now; onChanged redraws. */
+function forget(id) {
+  chrome.runtime.sendMessage({ type: 'forget', id })
+}
+
+chrome.storage.onChanged.addListener((changes) => {
+  if (!changes.history) return
+  // Redrawing drops the focus: keep it in place for the keyboard.
+  const buttons = () => [...$('entries').querySelectorAll('button')]
+  const focused = buttons().indexOf(document.activeElement)
+  renderHistory(changes.history.newValue)
+  if (focused >= 0) (buttons()[focused] ?? buttons().at(-1) ?? input).focus()
+})
 
 form.addEventListener('submit', (e) => {
   e.preventDefault()
@@ -108,13 +129,13 @@ $('test').addEventListener('click', async () => {
 })
 
 $('grant').addEventListener('click', async () => {
-  if (await chrome.permissions.request(ACCESS)) render(await chrome.runtime.sendMessage({ type: 'apply' }))
+  if (await chrome.permissions.request(ACCESS)) await refresh()
 })
 
-chrome.storage.local.get(['server', 'enabled', 'last']).then(({ server = '', enabled: on = true, last }) => {
+chrome.storage.local.get(['server', 'enabled', 'history']).then(({ server = '', enabled: on = true, history }) => {
   input.value = server
   enabled.checked = on
-  renderLast(last)
+  renderHistory(history)
   if (!server) input.focus()
 })
 refresh()

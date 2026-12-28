@@ -13,7 +13,7 @@ import { join } from 'node:path'
 export const SITE = 'https://localhost:8443'
 export const CNL = 'http://127.0.0.1:9777'
 
-const MODES = ['form', 'form-blank', 'submit', 'xhr', 'fetch']
+const MODES = ['form', 'form-blank', 'form-self', 'submit', 'xhr', 'fetch']
 
 function cert() {
   const dir = mkdtempSync(join(tmpdir(), 'cnla-'))
@@ -29,7 +29,7 @@ const FIELDS = { source: 'https://localhost:8443/', jk: "function f(){ return '3
 
 function page(mode) {
   const inputs = Object.entries(FIELDS).map(([k, v]) => `<input type="hidden" name="${k}" value="${v.replace(/"/g, '&quot;')}">`).join('')
-  const target = mode === 'form-blank' ? ' target="_blank"' : ' target="hidden"'
+  const target = { 'form-blank': ' target="_blank"', 'form-self': '' }[mode] ?? ' target="hidden"'
   return `<!doctype html><meta charset="utf-8"><title>pending</title>
 <h1 id="status">checking</h1>
 <iframe name="hidden" style="display:none"></iframe>
@@ -41,7 +41,7 @@ function page(mode) {
   function body() { return new URLSearchParams(new FormData(document.getElementById('cnl'))).toString() }
   function send() {
     if (!jdownloader) return done('no-jdownloader')
-    if (mode === 'form' || mode === 'form-blank') return done('ready')
+    if (mode.startsWith('form')) return done('ready')
     if (mode === 'submit') { document.getElementById('cnl').submit(); return done('submitted') }
     if (mode === 'xhr') {
       var x = new XMLHttpRequest()
@@ -74,7 +74,7 @@ const CSP = [
 ].join('; ')
 
 export function start() {
-  const received = []
+  const fixtures = { received: [], fail: false, close: () => { site.close(); cnl.close() } }
   const site = https.createServer(cert(), (req, res) => {
     const url = new URL(req.url, SITE)
     const mode = url.searchParams.get('mode') || 'xhr'
@@ -96,10 +96,10 @@ export function start() {
         return res.end("jdownloader=true;\nvar version='mock';\n")
       }
       if (req.method === 'POST' && req.url.startsWith('/flash/')) {
-        received.push({ path: req.url, fields: Object.fromEntries(new URLSearchParams(body)) })
+        fixtures.received.push({ path: req.url, fields: Object.fromEntries(new URLSearchParams(body)) })
         console.log('received', req.url, body.slice(0, 80))
         res.writeHead(200, { 'content-type': 'text/plain', ...cors })
-        return res.end('success\r\n')
+        return res.end(fixtures.fail ? 'failed no space\r\n' : 'success\r\n')
       }
       res.writeHead(404, cors)
       res.end('failed unknown path\r\n')
@@ -107,14 +107,17 @@ export function start() {
   })
 
   return new Promise((resolve) => {
-    site.listen(8443, () => cnl.listen(9777, '127.0.0.1', () => resolve({
-      received,
-      close: () => { site.close(); cnl.close() },
-    })))
+    site.listen(8443, () => cnl.listen(9777, '127.0.0.1', () => resolve(fixtures)))
   })
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   await start()
-  console.log(`link site: ${SITE}/  (accept the self-signed certificate)\nClick'n'Load server: ${CNL}  (enter this in the popup)`)
+  console.log(`1. Load the extension from src/:
+   Chrome:  chrome://extensions → Developer mode → Load unpacked → src/
+   Firefox: about:debugging#/runtime/this-firefox → Load Temporary Add-on → src/manifest.json
+2. In its popup, enter ${CNL}
+3. Open ${SITE}/ (accept the self-signed certificate) and pick a way to send links
+
+Received links show up here. Ctrl+C stops.`)
 }
