@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Click'n'Load Anywhere",
   "short_name": "CnL Anywhere",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sends Click'n'Load links to your download manager on another machine, such as JDownloader or pyLoad.",
   "icons": {
     "16": "icons/16.png",
@@ -12,6 +12,9 @@
   },
   "permissions": ["declarativeNetRequest", "webRequest", "scripting", "storage"],
   "host_permissions": ["<all_urls>"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'"
+  },
   "background": {
     "service_worker": "background.js",
     "scripts": ["background.js"]

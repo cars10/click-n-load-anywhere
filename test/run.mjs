@@ -1,5 +1,6 @@
 // End-to-end test in Chromium: loads the extension, sets the server through the popup, then runs
 // every way test/server.mjs's link site sends Click'n'Load.
+import { readFileSync } from 'node:fs'
 import { launch } from './launch.mjs'
 import { CNL, SITE, start } from './server.mjs'
 
@@ -12,6 +13,11 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? `  (${detail})` : ''}`)
   if (!ok) failed++
 }
+
+// Firefox's default CSP has upgrade-insecure-requests: http://<LAN address> would be fetched as https.
+// Chromium and 127.0.0.1 don't show that, so check that the manifest overrides it.
+const csp = JSON.parse(readFileSync('dist/firefox/manifest.json', 'utf8')).content_security_policy?.extension_pages
+check('firefox: http servers are not upgraded to https', Boolean(csp) && !csp.includes('upgrade-insecure-requests'), csp)
 
 try {
   // Configure through the popup, as a user would.
